@@ -7,8 +7,7 @@ This project predicts whether it will rain the next day based on weather conditi
 - Python
 - XGBoost
 - FastAPI
-- React (Vite)
-- Docker
+- React 
 - Google Cloud Vertex AI
 - Google Cloud Storage
 
