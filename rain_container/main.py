@@ -1,12 +1,10 @@
+
 import os
 import joblib
 import pandas as pd
 from fastapi import FastAPI, Request
-from google.cloud import storage
 
-BUCKET_NAME = "innate-bonfire-501615-s6-rain-artifacts"
-PREFIX = "rain_model"
-LOCAL_DIR = "/tmp/model"
+LOCAL_DIR = "/app/model"
 
 app = FastAPI()
 
@@ -18,24 +16,6 @@ def _load_artifacts():
 
     if _model is not None:
         return
-
-    os.makedirs(LOCAL_DIR, exist_ok=True)
-
-    client = storage.Client()
-    bucket = client.bucket(BUCKET_NAME)
-
-    files = [
-        "model.pkl",
-        "num_imputer.pkl",
-        "cat_imputer.pkl",
-        "columns.pkl",
-        "num_cols.pkl",
-        "cat_cols.pkl"
-    ]
-
-    for f in files:
-        local_path = os.path.join(LOCAL_DIR, f)
-        bucket.blob(f"{PREFIX}/{f}").download_to_filename(local_path)
 
     _model = joblib.load(os.path.join(LOCAL_DIR, "model.pkl"))
     _num_imputer = joblib.load(os.path.join(LOCAL_DIR, "num_imputer.pkl"))

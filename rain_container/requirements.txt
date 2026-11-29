@@ -3,7 +3,6 @@ wheel
 fastapi
 uvicorn
 gunicorn
-google-cloud-storage
 pandas==2.2.0
 scikit-learn==1.2.1
 xgboost==2.1.4
