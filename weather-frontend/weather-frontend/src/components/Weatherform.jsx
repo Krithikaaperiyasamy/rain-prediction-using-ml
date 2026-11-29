@@ -109,7 +109,7 @@ function WeatherForm() {
     console.log(payload);
 
     try {
-      const response = await fetch("https://rain-prediction-using-ml.onrender.com/predict", {
+      const response = await fetch("https://rain-relay-backend.onrender.com/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
