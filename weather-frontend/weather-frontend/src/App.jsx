@@ -1,12 +1,12 @@
 import "./App.css";
 
-import WeatherForm from "./components/WeatherForm";
+import Weatherform from "./components/Weatherform";
 
 function App() {
   return (
     <div>
      
-      <WeatherForm />
+      <Weatherform />
     </div>
   );
 }
