@@ -1,9 +1,7 @@
 import os
 import requests
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-import google.auth
-import google.auth.transport.requests
 
 app = FastAPI()
 
@@ -14,40 +12,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-PROJECT_ID = "innate-bonfire-501615-s6"
-REGION = "us-central1"
-ENDPOINT_ID = "6320160511979683840"
-
-VERTEX_URL = (
-    f"https://{REGION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}"
-    f"/locations/{REGION}/endpoints/{ENDPOINT_ID}:predict"
+ML_BACKEND_URL = os.getenv(
+    "ML_BACKEND_URL",
+    "https://rain-prediction-using-ml.onrender.com"
 )
-
-
-def get_access_token():
-    credentials, _ = google.auth.default()
-    auth_req = google.auth.transport.requests.Request()
-    credentials.refresh(auth_req)
-    return credentials.token
-
 
 @app.get("/health")
 def health():
-    return "OK"
-
+    return {"status": "OK"}
 
 @app.post("/predict")
 async def predict(request: Request):
     weather_data = await request.json()
 
-    token = get_access_token()
-    response = requests.post(
-        VERTEX_URL,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-        },
-        json={"instances": [weather_data]},
-    )
+    try:
+        response = requests.post(
+            f"{ML_BACKEND_URL}/predict",
+            json={"instances": [weather_data]},
+            timeout=120
+        )
+        response.raise_for_status()
+        return response.json()
 
-    return response.json()
+    except requests.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"ML backend request failed: {error}"
+        )
